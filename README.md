@@ -179,9 +179,13 @@ and share only the logic.
 
 ## Quality
 
-- **48 tests**: server input validation, Finnhub mapping, partial and full
-  provider failures, the per-symbol cache, the API client, the saved list, and
-  both screens (prices shown, remove, load failure, search, add).
+- **49 tests**: server input validation, Finnhub mapping, partial and full
+  provider failures, the per-symbol cache, the API client (including a request
+  that hangs), the saved list, and both screens (prices shown, remove, load
+  failure, search, add).
+- The tests run in **two renderers**: native (as on Android) and React Native
+  Web. The web run exists because an API can be present on Android and missing
+  on web, which types and native tests do not catch.
 - **CI** (GitHub Actions) runs `npm run check` on every push.
 - Checked by hand on the live website (phone and desktop widths, light and
   dark) and on an Android 17 emulator (light and dark, add, remove, restart
