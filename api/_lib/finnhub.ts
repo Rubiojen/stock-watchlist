@@ -31,7 +31,8 @@ const finnhubSearchSchema = z.object({
   ),
 });
 
-export type FinnhubErrorKind = "rate_limited" | "unauthorized" | "upstream";
+export type FinnhubErrorKind =
+  "rate_limited" | "unauthorized" | "forbidden" | "upstream";
 
 export class FinnhubError extends Error {
   constructor(
@@ -44,7 +45,7 @@ export class FinnhubError extends Error {
 }
 
 export type FinnhubClient = {
-  /** Returns `null` when Finnhub does not know the symbol. */
+  /** Returns `null` when Finnhub does not know or cover the symbol. */
   getQuote(symbol: string): Promise<Quote | null>;
   searchSymbols(query: string): Promise<SearchResult[]>;
 };
@@ -81,8 +82,13 @@ export function createFinnhubClient({
     if (response.status === 429) {
       throw new FinnhubError("rate_limited", "Finnhub rate limit reached");
     }
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) {
       throw new FinnhubError("unauthorized", "Finnhub rejected the API key");
+    }
+    // 403 means "this resource is not in your plan", e.g. a symbol the
+    // free plan does not cover. A bad key gets 401 instead.
+    if (response.status === 403) {
+      throw new FinnhubError("forbidden", "Finnhub plan has no access");
     }
     if (!response.ok) {
       throw new FinnhubError("upstream", `Finnhub returned ${response.status}`);
@@ -97,15 +103,24 @@ export function createFinnhubClient({
 
   return {
     async getQuote(symbol) {
-      const parsed = finnhubQuoteSchema.safeParse(
-        await getJson("/quote", { symbol }),
-      );
+      let data: unknown;
+      try {
+        data = await getJson("/quote", { symbol });
+      } catch (error) {
+        // Finnhub answers 403 for some unknown or non-US symbols.
+        if (error instanceof FinnhubError && error.kind === "forbidden") {
+          return null;
+        }
+        throw error;
+      }
+
+      const parsed = finnhubQuoteSchema.safeParse(data);
       if (!parsed.success) {
         throw new FinnhubError("upstream", "Unexpected Finnhub quote shape");
       }
 
       const { c, d, dp, pc } = parsed.data;
-      // For unknown symbols Finnhub answers 200 with zeros and nulls.
+      // For other unknown symbols Finnhub answers 200 with zeros and nulls.
       if (d === null || dp === null || (c === 0 && pc === 0)) {
         return null;
       }

@@ -26,13 +26,31 @@ describe("createFinnhubClient", () => {
     expect(init?.headers).toEqual({ "X-Finnhub-Token": "secret" });
   });
 
-  it("returns null for a symbol Finnhub does not know", async () => {
+  it.each([
+    ["200 with zeros", 200, { c: 0, d: null, dp: null, pc: 0 }],
+    [
+      "403 no access",
+      403,
+      { error: "You don't have access to this resource." },
+    ],
+  ])("returns null for an unknown symbol (%s)", async (_name, status, body) => {
     const client = createFinnhubClient({
       apiKey: "k",
-      fetchImpl: fakeFetch(200, { c: 0, d: null, dp: null, pc: 0 }),
+      fetchImpl: fakeFetch(status, body),
     });
 
     await expect(client.getQuote("NOPE")).resolves.toBeNull();
+  });
+
+  it("does not hide a 403 from search", async () => {
+    const client = createFinnhubClient({
+      apiKey: "k",
+      fetchImpl: fakeFetch(403, {}),
+    });
+
+    await expect(client.searchSymbols("apple")).rejects.toMatchObject({
+      kind: "forbidden",
+    });
   });
 
   it.each([
