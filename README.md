@@ -4,7 +4,10 @@ A small app for following stock prices. One TypeScript codebase runs as a
 **website** and as an **Android app**.
 
 - **Web (live):** https://stock-watchlist-wine-delta.vercel.app
-- **Android:** runs on an Android emulator or phone (see [Run it](#run-it))
+- **Android demo video (81 s):** [docs/android-demo.mp4](docs/android-demo.mp4).
+  It shows an automatic refresh, pull to refresh, adding a stock by search,
+  removing a stock, and losing and regaining the network. Recorded on an
+  Android 17 emulator, running in Expo Go.
 
 |                 Web (desktop)                  |                      Android                       |                     Android, no network                      |
 | :--------------------------------------------: | :------------------------------------------------: | :----------------------------------------------------------: |
@@ -151,6 +154,9 @@ Israeli companies listed in the US.
   different lists still share calls for the stocks they have in common.
 - A list holds up to **12 stocks**: 12 symbols × 4 refreshes a minute = 48
   calls, inside the free 60 a minute with room left for search.
+- While prices load, each row shows a placeholder of the same size, so the
+  list does not jump. A request that gets no answer fails after 10 seconds and
+  the screen offers "Try again" instead of loading forever.
 - A displayed price can be up to about 45 seconds old (the two caches plus the
   CDN serving a stale answer while it refreshes).
 
@@ -173,13 +179,17 @@ and share only the logic.
 
 ## Quality
 
-- **47 tests**: server input validation, Finnhub mapping, partial and full
+- **48 tests**: server input validation, Finnhub mapping, partial and full
   provider failures, the per-symbol cache, the API client, the saved list, and
   both screens (prices shown, remove, load failure, search, add).
 - **CI** (GitHub Actions) runs `npm run check` on every push.
 - Checked by hand on the live website (phone and desktop widths, light and
-  dark) and on an Android 17 emulator (add, remove, restart keeps the list,
-  pull to refresh, back button, airplane mode).
+  dark) and on an Android 17 emulator (light and dark, add, remove, restart
+  keeps the list, pull to refresh, back button, airplane mode, a server that
+  does not answer).
+- Measured on both platforms: in the foreground the app asks for prices every
+  15 seconds; in the background it asks for nothing, and it resumes at once on
+  return.
 
 ## Known limits and next steps
 
