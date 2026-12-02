@@ -1,10 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
   Easing,
   Platform,
-  useAnimatedValue,
   type DimensionValue,
 } from "react-native";
 
@@ -19,7 +18,8 @@ type SkeletonProps = { width: DimensionValue; height: number };
  */
 export function Skeleton({ width, height }: SkeletonProps) {
   const colors = useThemeColors();
-  const opacity = useAnimatedValue(0.9);
+  // `useState`, not `useAnimatedValue`: React Native Web does not have that hook.
+  const [opacity] = useState(() => new Animated.Value(0.9));
 
   useEffect(() => {
     let pulse: Animated.CompositeAnimation | undefined;
