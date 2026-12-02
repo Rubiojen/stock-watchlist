@@ -15,7 +15,7 @@ const validBody = {
   unavailable: [],
 };
 
-function mockFetch(implementation: () => Promise<Response>) {
+function mockFetch(implementation: typeof fetch) {
   return jest.spyOn(globalThis, "fetch").mockImplementation(implementation);
 }
 
@@ -56,6 +56,25 @@ describe("stockApi.getQuotes", () => {
     await expect(stockApi.getQuotes(["AAPL"])).rejects.toMatchObject({
       code: "network",
     });
+  });
+
+  it("gives up on a request that hangs", async () => {
+    jest.useFakeTimers();
+    mockFetch(
+      (_input, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new Error("aborted")),
+          );
+        }),
+    );
+
+    const result = expect(stockApi.getQuotes(["AAPL"])).rejects.toMatchObject({
+      code: "network",
+    });
+    await jest.advanceTimersByTimeAsync(10_000);
+    await result;
+    jest.useRealTimers();
   });
 
   it("rejects an answer with the wrong shape", async () => {

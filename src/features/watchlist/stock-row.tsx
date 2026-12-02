@@ -4,6 +4,7 @@ import { formatPrice } from "@/shared/format/format";
 import { spacing, useThemeColors } from "@/shared/theme/theme";
 import { PriceChange } from "@/shared/ui/price-change";
 import type { PressableState } from "@/shared/ui/pressable-state";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { WatchlistRow } from "./watchlist-rows";
 
@@ -43,9 +44,18 @@ export function StockRow({ row, onRemove }: StockRowProps) {
             </Text>
             <PriceChange changePercent={row.quote.changePercent} />
           </>
+        ) : row.status === "loading" ? (
+          <View
+            style={styles.loading}
+            accessible
+            accessibilityLabel="Loading price"
+          >
+            <Skeleton width={76} height={16} />
+            <Skeleton width={56} height={12} />
+          </View>
         ) : (
           <Text style={[styles.placeholder, { color: colors.textSecondary }]}>
-            {row.status === "loading" ? "Loading…" : "No price available"}
+            No price available
           </Text>
         )}
       </View>
@@ -91,6 +101,8 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   placeholder: { fontSize: 14 },
+  // Same height as a price with its change line, so rows do not jump.
+  loading: { alignItems: "flex-end", gap: 8, paddingVertical: 4 },
   remove: {
     width: 36,
     height: 36,

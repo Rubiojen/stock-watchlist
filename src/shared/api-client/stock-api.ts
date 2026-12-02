@@ -15,6 +15,9 @@ import {
 
 import { resolveApiBaseUrl } from "./api-base-url";
 
+/** A request that takes longer than this fails instead of hanging. */
+const REQUEST_TIMEOUT_MS = 10_000;
+
 export type StockApiErrorCode = ApiErrorCode | "network" | "invalid_response";
 
 export class StockApiError extends Error {
@@ -36,13 +39,23 @@ async function getJson<T>(
   const query = new URLSearchParams(params).toString();
   const url = `${resolveApiBaseUrl()}${path}?${query}`;
 
+  // One controller for both reasons to stop: the caller cancelled, or the
+  // request took too long.
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  const timeout = setTimeout(cancel, REQUEST_TIMEOUT_MS);
+  signal?.addEventListener("abort", cancel);
+
   let response: Response;
   try {
-    response = await fetch(url, { signal });
+    response = await fetch(url, { signal: controller.signal });
   } catch (cause) {
     // A cancelled request is not a failure; let the caller see the abort.
     if (signal?.aborted) throw cause;
     throw new StockApiError("network", "Could not reach the server");
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", cancel);
   }
 
   let body: unknown;
