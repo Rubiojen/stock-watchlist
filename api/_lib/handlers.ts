@@ -15,9 +15,9 @@ import { FinnhubError, type FinnhubClient } from "./finnhub";
 import { errorResponse, jsonResponse } from "./http";
 
 /** Same as the app's refresh interval: one Finnhub call per symbol per window. */
-export const QUOTES_CDN_SECONDS = 15;
+const QUOTES_CDN_SECONDS = 15;
 /** Symbol lists change rarely. */
-export const SEARCH_CDN_SECONDS = 60 * 60;
+const SEARCH_CDN_SECONDS = 60 * 60;
 
 const symbolsParamSchema = z
   .string()

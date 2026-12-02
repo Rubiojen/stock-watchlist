@@ -20,6 +20,7 @@ import {
 import { AddStockLink } from "./add-stock-link";
 import { StockRow } from "./stock-row";
 import { useWatchlist } from "./use-watchlist";
+import { QUOTES_REFRESH_MS } from "./use-watchlist-quotes";
 
 export function WatchlistScreen() {
   const colors = useThemeColors();
@@ -124,7 +125,7 @@ function StatusLine({ updatedAt, hasLoadError, onRetry }: StatusLineProps) {
     <View style={styles.status}>
       <Text style={[styles.statusText, { color: colors.textSecondary }]}>
         {updatedAt
-          ? `Updated ${formatClock(updatedAt)} · refreshes every 15 seconds`
+          ? `Updated ${formatClock(updatedAt)} · refreshes every ${QUOTES_REFRESH_MS / 1000} seconds`
           : "Loading prices…"}
       </Text>
     </View>

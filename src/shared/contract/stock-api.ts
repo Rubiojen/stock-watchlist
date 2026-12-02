@@ -17,7 +17,7 @@ export const tickerSchema = z
   .toUpperCase()
   .regex(TICKER_PATTERN, "Invalid ticker symbol");
 
-export const quoteSchema = z.object({
+const quoteSchema = z.object({
   symbol: z.string(),
   price: z.number(),
   change: z.number(),
@@ -26,7 +26,7 @@ export const quoteSchema = z.object({
 });
 export type Quote = z.infer<typeof quoteSchema>;
 
-export const unavailableReasonSchema = z.enum(["not_found", "upstream_error"]);
+const unavailableReasonSchema = z.enum(["not_found", "upstream_error"]);
 export type UnavailableReason = z.infer<typeof unavailableReasonSchema>;
 
 /** GET /api/quotes?symbols=AAPL,MSFT */
@@ -38,7 +38,7 @@ export const quotesResponseSchema = z.object({
 });
 export type QuotesResponse = z.infer<typeof quotesResponseSchema>;
 
-export const searchResultSchema = z.object({
+const searchResultSchema = z.object({
   symbol: z.string(),
   name: z.string(),
 });
@@ -50,7 +50,7 @@ export const searchResponseSchema = z.object({
 });
 export type SearchResponse = z.infer<typeof searchResponseSchema>;
 
-export const apiErrorCodeSchema = z.enum([
+const apiErrorCodeSchema = z.enum([
   "invalid_request",
   "rate_limited",
   "upstream_error",

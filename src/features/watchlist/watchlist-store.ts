@@ -34,7 +34,7 @@ export const DEFAULT_WATCHLIST: WatchlistItem[] = [
   { symbol: "CHKP", name: "Check Point Software" },
 ];
 
-export type AddResult = "added" | "duplicate" | "full";
+type AddResult = "added" | "duplicate" | "full";
 
 type WatchlistState = {
   items: WatchlistItem[];
