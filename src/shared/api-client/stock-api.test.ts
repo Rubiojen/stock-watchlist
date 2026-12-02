@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, it, jest } from "@jest/globals";
+
+import { stockApi } from "./stock-api";
+
+const validBody = {
+  quotes: [
+    {
+      symbol: "AAPL",
+      price: 1,
+      change: 0,
+      changePercent: 0,
+      previousClose: 1,
+    },
+  ],
+  unavailable: [],
+};
+
+function mockFetch(implementation: () => Promise<Response>) {
+  return jest.spyOn(globalThis, "fetch").mockImplementation(implementation);
+}
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe("stockApi.getQuotes", () => {
+  it("asks for the symbols and returns the checked answer", async () => {
+    const fetchSpy = mockFetch(async () => Response.json(validBody));
+
+    await expect(stockApi.getQuotes(["AAPL", "TEVA"])).resolves.toEqual(
+      validBody,
+    );
+    expect(String(fetchSpy.mock.calls[0][0])).toContain(
+      "/api/quotes?symbols=AAPL%2CTEVA",
+    );
+  });
+
+  it("passes on the server's error code", async () => {
+    mockFetch(async () =>
+      Response.json(
+        { error: { code: "rate_limited", message: "busy" } },
+        { status: 503 },
+      ),
+    );
+
+    await expect(stockApi.getQuotes(["AAPL"])).rejects.toMatchObject({
+      code: "rate_limited",
+    });
+  });
+
+  it("reports a network failure", async () => {
+    mockFetch(async () => {
+      throw new TypeError("Network request failed");
+    });
+
+    await expect(stockApi.getQuotes(["AAPL"])).rejects.toMatchObject({
+      code: "network",
+    });
+  });
+
+  it("rejects an answer with the wrong shape", async () => {
+    mockFetch(async () => Response.json({ quotes: "nope" }));
+
+    await expect(stockApi.getQuotes(["AAPL"])).rejects.toMatchObject({
+      code: "invalid_response",
+    });
+  });
+});

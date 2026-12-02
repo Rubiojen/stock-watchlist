@@ -17,7 +17,12 @@ export function jsonResponse(
       : "no-store";
   return Response.json(body, {
     status,
-    headers: { "Cache-Control": cacheControl },
+    headers: {
+      "Cache-Control": cacheControl,
+      // Public, read-only data with no cookies. This lets a local web build
+      // (http://localhost:8081) call the deployed API.
+      "Access-Control-Allow-Origin": "*",
+    },
   });
 }
 
