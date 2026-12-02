@@ -1,17 +1,11 @@
 import { Link } from "expo-router";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, Text } from "react-native";
 
 import { spacing, useThemeColors } from "@/shared/theme/theme";
 
-type AddStockLinkProps = {
-  /** "header" is plain text for the top bar; "primary" is a filled button. */
-  variant: "header" | "primary";
-};
-
-/** Opens the add-stock screen. */
-export function AddStockLink({ variant }: AddStockLinkProps) {
+/** The "+ Add" link in the top bar. Opens the add-stock screen. */
+export function AddStockLink() {
   const colors = useThemeColors();
-  const isPrimary = variant === "primary";
 
   return (
     <Link href="/add" asChild>
@@ -19,38 +13,11 @@ export function AddStockLink({ variant }: AddStockLinkProps) {
         accessibilityRole="link"
         accessibilityLabel="Add a stock"
         hitSlop={spacing.sm}
-        // One plain style object: `Link asChild` accepts neither a style
-        // function nor a style array on its child.
-        style={
-          isPrimary
-            ? StyleSheet.flatten([
-                styles.primary,
-                { backgroundColor: colors.accent },
-              ])
-            : undefined
-        }
       >
-        <Text
-          style={[
-            styles.label,
-            { color: isPrimary ? colors.surface : colors.accent },
-          ]}
-        >
-          {isPrimary ? "Add a stock" : "+ Add"}
+        <Text style={{ fontSize: 16, fontWeight: "600", color: colors.accent }}>
+          + Add
         </Text>
       </Pressable>
     </Link>
   );
 }
-
-const styles = StyleSheet.create({
-  primary: {
-    alignSelf: "center",
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: 12,
-    minHeight: 48,
-    justifyContent: "center",
-  },
-  label: { fontSize: 16, fontWeight: "600" },
-});

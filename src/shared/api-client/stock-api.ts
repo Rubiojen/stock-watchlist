@@ -47,22 +47,18 @@ async function getJson<T>(
   signal?.addEventListener("abort", cancel);
 
   let response: Response;
+  let body: unknown;
   try {
+    // The timer covers the body too: a server can send headers, then stall.
     response = await fetch(url, { signal: controller.signal });
+    body = await response.json();
   } catch (cause) {
     // A cancelled request is not a failure; let the caller see the abort.
     if (signal?.aborted) throw cause;
-    throw new StockApiError("network", "Could not reach the server");
+    throw new StockApiError("network", "No complete answer from the server");
   } finally {
     clearTimeout(timeout);
     signal?.removeEventListener("abort", cancel);
-  }
-
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    throw new StockApiError("invalid_response", "Server sent invalid JSON");
   }
 
   if (!response.ok) {

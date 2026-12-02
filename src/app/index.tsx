@@ -13,5 +13,5 @@ export default function WatchlistRoute() {
 }
 
 function HeaderAddLink() {
-  return <AddStockLink variant="header" />;
+  return <AddStockLink />;
 }

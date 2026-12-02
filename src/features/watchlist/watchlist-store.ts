@@ -4,7 +4,6 @@
  * server data and belong to TanStack Query (see `use-watchlist-quotes`).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -37,6 +36,8 @@ export const DEFAULT_WATCHLIST: WatchlistItem[] = [
 type AddResult = "added" | "duplicate" | "full";
 
 type WatchlistState = {
+  /** False until the saved list has been read from the device. */
+  isHydrated: boolean;
   items: WatchlistItem[];
   addItem: (item: WatchlistItem) => AddResult;
   removeItem: (symbol: string) => void;
@@ -45,6 +46,7 @@ type WatchlistState = {
 export const useWatchlistStore = create<WatchlistState>()(
   persist(
     (set, get) => ({
+      isHydrated: false,
       items: DEFAULT_WATCHLIST,
 
       addItem(item) {
@@ -71,15 +73,10 @@ export const useWatchlistStore = create<WatchlistState>()(
         const parsed = savedStateSchema.safeParse(saved);
         return parsed.success ? { ...current, ...parsed.data } : current;
       },
+      // Runs when reading ends, also when it fails: unreadable saved data
+      // must not keep the app waiting. The current list is used instead.
+      onRehydrateStorage: () => () =>
+        useWatchlistStore.setState({ isHydrated: true }),
     },
   ),
 );
-
-/** False until the saved watchlist has been read from the device. */
-export function useWatchlistHydrated(): boolean {
-  return useSyncExternalStore(
-    useWatchlistStore.persist.onFinishHydration,
-    () => useWatchlistStore.persist.hasHydrated(),
-    () => false,
-  );
-}

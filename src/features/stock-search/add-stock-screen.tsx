@@ -51,13 +51,6 @@ export function AddStockScreen() {
     if (addItem(result) === "added") close();
   }
 
-  function handleSubmit() {
-    const firstNew = search.results.find(
-      (result) => !watchedSymbols.has(result.symbol),
-    );
-    if (firstNew && !isFull) handleAdd(firstNew);
-  }
-
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
@@ -82,12 +75,11 @@ export function AddStockScreen() {
           <TextInput
             value={text}
             onChangeText={setText}
-            onSubmitEditing={handleSubmit}
             // Web: Esc closes the screen, like a dialog.
             onKeyPress={(event) => {
               if (event.nativeEvent.key === "Escape") close();
             }}
-            placeholder="Company or ticker, e.g. Apple or AAPL"
+            placeholder="US stock name or ticker"
             placeholderTextColor={colors.textSecondary}
             accessibilityLabel="Search stocks"
             autoFocus
@@ -148,13 +140,7 @@ function SearchStatus({
 }: SearchStatusProps) {
   const colors = useThemeColors();
 
-  if (!hasQuery) {
-    return (
-      <Text style={[styles.message, { color: colors.textSecondary }]}>
-        Search US stocks by company name or ticker symbol.
-      </Text>
-    );
-  }
+  if (!hasQuery) return null;
   if (isSearching) {
     return <ActivityIndicator style={styles.spinner} color={colors.accent} />;
   }

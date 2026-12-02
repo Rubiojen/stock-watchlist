@@ -58,16 +58,16 @@ describe("stockApi.getQuotes", () => {
     });
   });
 
-  it("gives up on a request that hangs", async () => {
+  it("gives up on an answer that stalls after its headers", async () => {
     jest.useFakeTimers();
-    mockFetch(
-      (_input, init) =>
-        new Promise<Response>((_resolve, reject) => {
-          init?.signal?.addEventListener("abort", () =>
-            reject(new Error("aborted")),
-          );
-        }),
-    );
+    mockFetch(async (_input, init) => {
+      const stalled = new Promise<never>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () =>
+          reject(new Error("aborted")),
+        );
+      });
+      return Object.assign(new Response(), { json: () => stalled });
+    });
 
     const result = expect(stockApi.getQuotes(["AAPL"])).rejects.toMatchObject({
       code: "network",

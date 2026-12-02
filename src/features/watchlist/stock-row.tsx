@@ -4,7 +4,6 @@ import { formatPrice } from "@/shared/format/format";
 import { spacing, useThemeColors } from "@/shared/theme/theme";
 import { PriceChange } from "@/shared/ui/price-change";
 import type { PressableState } from "@/shared/ui/pressable-state";
-import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { WatchlistRow } from "./watchlist-rows";
 
@@ -50,8 +49,14 @@ export function StockRow({ row, onRemove }: StockRowProps) {
             accessible
             accessibilityLabel="Loading price"
           >
-            <Skeleton width={76} height={16} />
-            <Skeleton width={56} height={12} />
+            <View style={[styles.bar, { backgroundColor: colors.skeleton }]} />
+            <View
+              style={[
+                styles.bar,
+                styles.shortBar,
+                { backgroundColor: colors.skeleton },
+              ]}
+            />
           </View>
         ) : (
           <Text style={[styles.placeholder, { color: colors.textSecondary }]}>
@@ -94,15 +99,22 @@ const styles = StyleSheet.create({
   identity: { flex: 1, gap: 2 },
   symbol: { fontSize: 17, fontWeight: "700" },
   name: { fontSize: 13 },
-  numbers: { alignItems: "flex-end", gap: 2 },
+  // A fixed height for all three states, so rows do not jump.
+  numbers: {
+    alignItems: "flex-end",
+    justifyContent: "center",
+    gap: 2,
+    minHeight: 42,
+  },
   price: {
     fontSize: 17,
     fontWeight: "600",
     fontVariant: ["tabular-nums"],
   },
   placeholder: { fontSize: 14 },
-  // Same height as a price with its change line, so rows do not jump.
-  loading: { alignItems: "flex-end", gap: 8, paddingVertical: 4 },
+  loading: { alignItems: "flex-end", gap: 8 },
+  bar: { width: 76, height: 16, borderRadius: 8 },
+  shortBar: { width: 56, height: 12 },
   remove: {
     width: 36,
     height: 36,

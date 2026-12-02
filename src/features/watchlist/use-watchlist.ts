@@ -4,10 +4,10 @@
  */
 import { useWatchlistQuotes } from "./use-watchlist-quotes";
 import { buildWatchlistRows } from "./watchlist-rows";
-import { useWatchlistHydrated, useWatchlistStore } from "./watchlist-store";
+import { useWatchlistStore } from "./watchlist-store";
 
 export function useWatchlist() {
-  const isHydrated = useWatchlistHydrated();
+  const isHydrated = useWatchlistStore((state) => state.isHydrated);
   const items = useWatchlistStore((state) => state.items);
   const removeItem = useWatchlistStore((state) => state.removeItem);
 

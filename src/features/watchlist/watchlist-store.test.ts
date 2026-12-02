@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import {
   DEFAULT_WATCHLIST,
@@ -46,5 +47,15 @@ describe("watchlist store", () => {
 
     expect(store().items.map((item) => item.symbol)).not.toContain("AAPL");
     expect(store().items).toHaveLength(DEFAULT_WATCHLIST.length - 1);
+  });
+
+  it("becomes ready with the current list when saved data is unreadable", async () => {
+    useWatchlistStore.setState({ isHydrated: false });
+    await AsyncStorage.setItem("watchlist", "{broken");
+
+    await useWatchlistStore.persist.rehydrate();
+
+    expect(store().isHydrated).toBe(true);
+    expect(store().items).toEqual(DEFAULT_WATCHLIST);
   });
 });

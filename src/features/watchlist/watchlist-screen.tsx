@@ -17,7 +17,6 @@ import {
   useThemeColors,
 } from "@/shared/theme/theme";
 
-import { AddStockLink } from "./add-stock-link";
 import { StockRow } from "./stock-row";
 import { useWatchlist } from "./use-watchlist";
 import { QUOTES_REFRESH_MS } from "./use-watchlist-quotes";
@@ -67,12 +66,9 @@ export function WatchlistScreen() {
         ) : undefined
       }
       ListEmptyComponent={
-        <View style={styles.empty}>
-          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-            Your watchlist is empty.
-          </Text>
-          <AddStockLink variant="primary" />
-        </View>
+        <Text style={[styles.empty, { color: colors.textSecondary }]}>
+          Your watchlist is empty. Use “+ Add” to add a stock.
+        </Text>
       }
       refreshControl={
         <RefreshControl
@@ -151,6 +147,5 @@ const styles = StyleSheet.create({
   },
   statusText: { fontSize: 13, flexShrink: 1 },
   retry: { fontSize: 14, fontWeight: "600" },
-  empty: { gap: spacing.lg, paddingVertical: spacing.xl },
-  emptyText: { fontSize: 15, textAlign: "center" },
+  empty: { fontSize: 15, textAlign: "center", paddingVertical: spacing.xl },
 });

@@ -67,7 +67,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: spacing.md,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
@@ -76,7 +75,7 @@ const styles = StyleSheet.create({
     minHeight: 60,
   },
   pressed: { opacity: 0.6 },
-  identity: { flexShrink: 1, gap: 2 },
+  identity: { flex: 1, gap: 2 },
   symbol: { fontSize: 17, fontWeight: "700" },
   name: { fontSize: 13 },
   action: { fontSize: 15, fontWeight: "600" },
