@@ -7,8 +7,10 @@ import type { z } from "zod";
 import {
   apiErrorResponseSchema,
   quotesResponseSchema,
+  searchResponseSchema,
   type ApiErrorCode,
   type QuotesResponse,
+  type SearchResponse,
 } from "@/shared/contract/stock-api";
 
 import { resolveApiBaseUrl } from "./api-base-url";
@@ -78,5 +80,9 @@ export const stockApi = {
       quotesResponseSchema,
       signal,
     );
+  },
+
+  searchSymbols(query: string, signal?: AbortSignal): Promise<SearchResponse> {
+    return getJson("/api/search", { q: query }, searchResponseSchema, signal);
   },
 };

@@ -75,7 +75,7 @@ describe("createFinnhubClient", () => {
     await expect(client.getQuote("AAPL")).rejects.toBeInstanceOf(FinnhubError);
   });
 
-  it("searches US symbols, skipping invalid and duplicate tickers", async () => {
+  it("searches US symbols, skips invalid and duplicate tickers, tidies names", async () => {
     const fetchImpl = fakeFetch(200, {
       count: 4,
       result: [
@@ -98,7 +98,7 @@ describe("createFinnhubClient", () => {
           type: "Common Stock",
         },
         {
-          description: "APPLE HOSPITALITY",
+          description: "Apple Hospitality REIT, Inc.",
           symbol: "APLE",
           displaySymbol: "APLE",
           type: "REIT",
@@ -108,8 +108,8 @@ describe("createFinnhubClient", () => {
     const client = createFinnhubClient({ apiKey: "k", fetchImpl });
 
     await expect(client.searchSymbols("apple")).resolves.toEqual([
-      { symbol: "AAPL", name: "APPLE INC" },
-      { symbol: "APLE", name: "APPLE HOSPITALITY" },
+      { symbol: "AAPL", name: "Apple Inc" },
+      { symbol: "APLE", name: "Apple Hospitality REIT, Inc." },
     ]);
     expect(String(fetchImpl.mock.calls[0][0])).toBe(
       "https://finnhub.io/api/v1/search?q=apple&exchange=US",

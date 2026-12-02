@@ -9,6 +9,7 @@ import { useWatchlistHydrated, useWatchlistStore } from "./watchlist-store";
 export function useWatchlist() {
   const isHydrated = useWatchlistHydrated();
   const items = useWatchlistStore((state) => state.items);
+  const removeItem = useWatchlistStore((state) => state.removeItem);
 
   // Ask for prices only once the saved list is known.
   const quotes = useWatchlistQuotes(
@@ -24,5 +25,6 @@ export function useWatchlist() {
     /** True when the latest attempt to load prices failed. */
     hasLoadError: quotes.isError,
     refresh: quotes.refetch,
+    removeItem,
   };
 }

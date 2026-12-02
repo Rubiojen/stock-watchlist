@@ -14,6 +14,10 @@ export default function RootLayout() {
       <ThemeProvider value={navigationTheme}>
         <Stack>
           <Stack.Screen name="index" options={{ title: "Watchlist" }} />
+          <Stack.Screen
+            name="add"
+            options={{ title: "Add stock", presentation: "modal" }}
+          />
         </Stack>
         <StatusBar style="auto" />
       </ThemeProvider>

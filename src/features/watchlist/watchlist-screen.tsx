@@ -17,13 +17,15 @@ import {
   useThemeColors,
 } from "@/shared/theme/theme";
 
+import { AddStockLink } from "./add-stock-link";
 import { StockRow } from "./stock-row";
 import { useWatchlist } from "./use-watchlist";
 
 export function WatchlistScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { isReady, rows, updatedAt, hasLoadError, refresh } = useWatchlist();
+  const { isReady, rows, updatedAt, hasLoadError, refresh, removeItem } =
+    useWatchlist();
   const [isPullRefreshing, setPullRefreshing] = useState(false);
 
   async function handlePullRefresh() {
@@ -52,19 +54,24 @@ export function WatchlistScreen() {
       ]}
       data={rows}
       keyExtractor={(row) => row.symbol}
-      renderItem={({ item }) => <StockRow row={item} />}
+      renderItem={({ item }) => <StockRow row={item} onRemove={removeItem} />}
       ItemSeparatorComponent={Separator}
       ListHeaderComponent={
-        <StatusLine
-          updatedAt={updatedAt}
-          hasLoadError={hasLoadError}
-          onRetry={refresh}
-        />
+        rows.length > 0 ? (
+          <StatusLine
+            updatedAt={updatedAt}
+            hasLoadError={hasLoadError}
+            onRetry={refresh}
+          />
+        ) : undefined
       }
       ListEmptyComponent={
-        <Text style={[styles.empty, { color: colors.textSecondary }]}>
-          Your watchlist is empty.
-        </Text>
+        <View style={styles.empty}>
+          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+            Your watchlist is empty.
+          </Text>
+          <AddStockLink variant="primary" />
+        </View>
       }
       refreshControl={
         <RefreshControl
@@ -143,5 +150,6 @@ const styles = StyleSheet.create({
   },
   statusText: { fontSize: 13, flexShrink: 1 },
   retry: { fontSize: 14, fontWeight: "600" },
-  empty: { fontSize: 15, textAlign: "center", paddingVertical: spacing.xl },
+  empty: { gap: spacing.lg, paddingVertical: spacing.xl },
+  emptyText: { fontSize: 15, textAlign: "center" },
 });

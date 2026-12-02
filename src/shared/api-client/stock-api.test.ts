@@ -66,3 +66,15 @@ describe("stockApi.getQuotes", () => {
     });
   });
 });
+
+describe("stockApi.searchSymbols", () => {
+  it("sends the search text and returns the checked results", async () => {
+    const body = { results: [{ symbol: "TEVA", name: "Teva" }] };
+    const fetchSpy = mockFetch(async () => Response.json(body));
+
+    await expect(stockApi.searchSymbols("teva pharma")).resolves.toEqual(body);
+    expect(String(fetchSpy.mock.calls[0][0])).toContain(
+      "/api/search?q=teva+pharma",
+    );
+  });
+});

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { formatPrice } from "@/shared/format/format";
 import { spacing, useThemeColors } from "@/shared/theme/theme";
@@ -6,10 +6,13 @@ import { PriceChange } from "@/shared/ui/price-change";
 
 import type { WatchlistRow } from "./watchlist-rows";
 
-type StockRowProps = { row: WatchlistRow };
+type StockRowProps = {
+  row: WatchlistRow;
+  onRemove: (symbol: string) => void;
+};
 
-/** One stock: symbol and name on one side, last price and change on the other. */
-export function StockRow({ row }: StockRowProps) {
+/** One stock: symbol and name, last price and change, and a remove button. */
+export function StockRow({ row, onRemove }: StockRowProps) {
   const colors = useThemeColors();
 
   return (
@@ -45,6 +48,18 @@ export function StockRow({ row }: StockRowProps) {
           </Text>
         )}
       </View>
+
+      <Pressable
+        onPress={() => onRemove(row.symbol)}
+        accessibilityRole="button"
+        accessibilityLabel={`Remove ${row.symbol} from watchlist`}
+        hitSlop={spacing.sm}
+        style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
+      >
+        <Text style={[styles.removeIcon, { color: colors.textSecondary }]}>
+          ✕
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -53,15 +68,15 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: spacing.md,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.sm,
     borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
     minHeight: 64,
   },
-  identity: { flexShrink: 1, gap: 2 },
+  identity: { flex: 1, gap: 2 },
   symbol: { fontSize: 17, fontWeight: "700" },
   name: { fontSize: 13 },
   numbers: { alignItems: "flex-end", gap: 2 },
@@ -71,4 +86,13 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   placeholder: { fontSize: 14 },
+  remove: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 18,
+  },
+  removeIcon: { fontSize: 16 },
+  pressed: { opacity: 0.5 },
 });

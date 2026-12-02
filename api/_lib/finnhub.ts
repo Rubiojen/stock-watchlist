@@ -148,12 +148,23 @@ export function createFinnhubClient({
           continue;
         }
         seen.add(item.symbol);
-        results.push({ symbol: item.symbol, name: item.description });
+        results.push({
+          symbol: item.symbol,
+          name: tidyCompanyName(item.description),
+        });
         if (results.length === MAX_SEARCH_RESULTS) break;
       }
       return results;
     },
   };
+}
+
+/** Finnhub sends most names in capitals: "APPLE INC" -> "Apple Inc". */
+function tidyCompanyName(name: string): string {
+  if (name !== name.toUpperCase()) return name;
+  return name
+    .toLowerCase()
+    .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
 
 /** Builds the client from server env, or `null` when the key is missing. */
