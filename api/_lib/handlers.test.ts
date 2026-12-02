@@ -30,7 +30,7 @@ describe("handleQuotesRequest", () => {
     ["an invalid ticker", "?symbols=AAPL,<script>"],
     [
       "too many symbols",
-      `?symbols=${Array.from({ length: 21 }, (_, i) => `S${i}`).join(",")}`,
+      `?symbols=${Array.from({ length: 13 }, (_, i) => `S${i}`).join(",")}`,
     ],
   ])("returns 400 for %s", async (_name, query) => {
     const client = fakeClient();

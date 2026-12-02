@@ -10,6 +10,7 @@ import {
   type Quote,
   type SearchResult,
 } from "../../src/shared/contract/stock-api";
+import { withQuoteCache } from "./quote-cache";
 
 const FINNHUB_BASE_URL = "https://finnhub.io/api/v1";
 const REQUEST_TIMEOUT_MS = 8_000;
@@ -167,8 +168,21 @@ function tidyCompanyName(name: string): string {
     .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
 
-/** Builds the client from server env, or `null` when the key is missing. */
+/** Same as the app's refresh interval and the CDN cache time. */
+const QUOTE_CACHE_MS = 15_000;
+
+let clientFromEnv: FinnhubClient | null = null;
+
+/**
+ * The client for this server instance, or `null` when the key is missing.
+ * It is built once, so its quote cache is shared by all requests.
+ */
 export function finnhubClientFromEnv(): FinnhubClient | null {
   const apiKey = process.env.FINNHUB_API_KEY?.trim();
-  return apiKey ? createFinnhubClient({ apiKey }) : null;
+  if (!apiKey) return null;
+  clientFromEnv ??= withQuoteCache(
+    createFinnhubClient({ apiKey }),
+    QUOTE_CACHE_MS,
+  );
+  return clientFromEnv;
 }

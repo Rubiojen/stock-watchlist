@@ -8,7 +8,11 @@ import { z } from "zod";
 
 /** US tickers: a letter first, then letters, digits, `.` or `-` (e.g. BRK.B). */
 export const TICKER_PATTERN = /^[A-Z][A-Z0-9.-]{0,9}$/;
-export const MAX_SYMBOLS_PER_REQUEST = 20;
+/**
+ * Finnhub's free plan allows 60 calls a minute and has no batch quote.
+ * 12 symbols x 4 refreshes a minute = 48 calls, which leaves room for search.
+ */
+export const MAX_SYMBOLS_PER_REQUEST = 12;
 export const MAX_SEARCH_QUERY_LENGTH = 50;
 
 export const tickerSchema = z
