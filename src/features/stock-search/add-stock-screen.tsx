@@ -83,6 +83,10 @@ export function AddStockScreen() {
             value={text}
             onChangeText={setText}
             onSubmitEditing={handleSubmit}
+            // Web: Esc closes the screen, like a dialog.
+            onKeyPress={(event) => {
+              if (event.nativeEvent.key === "Escape") close();
+            }}
             placeholder="Company or ticker, e.g. Apple or AAPL"
             placeholderTextColor={colors.textSecondary}
             accessibilityLabel="Search stocks"
@@ -97,6 +101,7 @@ export function AddStockScreen() {
                 color: colors.text,
                 backgroundColor: colors.surface,
                 borderColor: colors.border,
+                outlineColor: colors.accent,
               },
             ]}
           />

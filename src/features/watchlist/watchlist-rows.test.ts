@@ -29,6 +29,15 @@ describe("buildWatchlistRows", () => {
     ]);
   });
 
+  it("shows stocks without a price as unavailable when loading failed", () => {
+    const rows = buildWatchlistRows(items.slice(0, 2), undefined, true);
+
+    expect(rows.map((row) => row.status)).toEqual([
+      "unavailable",
+      "unavailable",
+    ]);
+  });
+
   it("keeps the user's order and joins quotes, unavailable and missing symbols", () => {
     const rows = buildWatchlistRows(items, {
       quotes: [aaplQuote],

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatPrice } from "@/shared/format/format";
 import { spacing, useThemeColors } from "@/shared/theme/theme";
 import { PriceChange } from "@/shared/ui/price-change";
+import type { PressableState } from "@/shared/ui/pressable-state";
 
 import type { WatchlistRow } from "./watchlist-rows";
 
@@ -54,7 +55,11 @@ export function StockRow({ row, onRemove }: StockRowProps) {
         accessibilityRole="button"
         accessibilityLabel={`Remove ${row.symbol} from watchlist`}
         hitSlop={spacing.sm}
-        style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
+        style={({ pressed, hovered }: PressableState) => [
+          styles.remove,
+          hovered && { backgroundColor: colors.surfaceHover },
+          pressed && styles.pressed,
+        ]}
       >
         <Text style={[styles.removeIcon, { color: colors.textSecondary }]}>
           ✕

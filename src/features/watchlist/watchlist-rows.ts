@@ -20,6 +20,7 @@ export type WatchlistRow = WatchlistItem &
 export function buildWatchlistRows(
   items: WatchlistItem[],
   response: QuotesResponse | undefined,
+  hasLoadError = false,
 ): WatchlistRow[] {
   const quotes = new Map(
     response?.quotes.map((quote) => [quote.symbol, quote]),
@@ -35,7 +36,10 @@ export function buildWatchlistRows(
     const reason = unavailable.get(item.symbol);
     if (reason) return { ...item, status: "unavailable", reason };
 
-    // Not in the answer yet, for example a stock added a moment ago.
-    return { ...item, status: "loading" };
+    // Not in the answer: still loading (for example a stock added a moment
+    // ago), unless the last attempt to load prices failed.
+    return hasLoadError
+      ? { ...item, status: "unavailable", reason: "upstream_error" }
+      : { ...item, status: "loading" };
   });
 }

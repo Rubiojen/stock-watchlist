@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { SearchResult } from "@/shared/contract/stock-api";
 import { spacing, useThemeColors } from "@/shared/theme/theme";
+import type { PressableState } from "@/shared/ui/pressable-state";
 
 type SearchResultRowProps = {
   result: SearchResult;
@@ -31,9 +32,10 @@ export function SearchResultRow({
           ? `${result.symbol}, ${result.name}, already in your watchlist`
           : `Add ${result.symbol}, ${result.name}`
       }
-      style={({ pressed }) => [
+      style={({ pressed, hovered }: PressableState) => [
         styles.row,
         { backgroundColor: colors.surface, borderColor: colors.border },
+        hovered && !isDisabled && { backgroundColor: colors.surfaceHover },
         pressed && styles.pressed,
       ]}
     >

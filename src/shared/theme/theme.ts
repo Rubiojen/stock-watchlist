@@ -4,6 +4,7 @@ import { useColorScheme } from "react-native";
 const lightColors = {
   background: "#F4F5F7",
   surface: "#FFFFFF",
+  surfaceHover: "#EEF1F5",
   text: "#11181C",
   textSecondary: "#5B6470",
   border: "#E1E4E8",
@@ -15,6 +16,7 @@ const lightColors = {
 const darkColors: ThemeColors = {
   background: "#0B0D10",
   surface: "#16191D",
+  surfaceHover: "#20252B",
   text: "#F2F4F6",
   textSecondary: "#9BA3AE",
   border: "#272C33",

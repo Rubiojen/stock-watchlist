@@ -1,5 +1,5 @@
 import { Link } from "expo-router";
-import { Platform, Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
 
 import { spacing, useThemeColors } from "@/shared/theme/theme";
 
@@ -27,7 +27,7 @@ export function AddStockLink({ variant }: AddStockLinkProps) {
                 styles.primary,
                 { backgroundColor: colors.accent },
               ])
-            : styles.header
+            : undefined
         }
       >
         <Text
@@ -44,8 +44,6 @@ export function AddStockLink({ variant }: AddStockLinkProps) {
 }
 
 const styles = StyleSheet.create({
-  // The web header gives its buttons no side margin; the native one does.
-  header: { marginRight: Platform.OS === "web" ? spacing.lg : 0 },
   primary: {
     alignSelf: "center",
     paddingVertical: spacing.md,

@@ -19,7 +19,7 @@ export function useWatchlist() {
   return {
     /** False while the saved list is still being read from the device. */
     isReady: isHydrated,
-    rows: buildWatchlistRows(items, quotes.data),
+    rows: buildWatchlistRows(items, quotes.data, quotes.isError),
     /** Time of the last successful price update, or null before the first. */
     updatedAt: quotes.data ? quotes.dataUpdatedAt : null,
     /** True when the latest attempt to load prices failed. */
