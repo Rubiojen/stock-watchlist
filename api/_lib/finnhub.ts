@@ -1,0 +1,148 @@
+/**
+ * Small Finnhub client used only on the server.
+ * Files under `api/_lib` are not exposed as routes (the `_` prefix).
+ * Docs: https://finnhub.io/docs/api/quote, https://finnhub.io/docs/api/symbol-search
+ */
+import { z } from "zod";
+
+import {
+  TICKER_PATTERN,
+  type Quote,
+  type SearchResult,
+} from "../../src/shared/contract/stock-api";
+
+const FINNHUB_BASE_URL = "https://finnhub.io/api/v1";
+const REQUEST_TIMEOUT_MS = 8_000;
+const MAX_SEARCH_RESULTS = 10;
+
+const finnhubQuoteSchema = z.object({
+  c: z.number(), // current price
+  d: z.number().nullable(), // change
+  dp: z.number().nullable(), // percent change
+  pc: z.number(), // previous close
+});
+
+const finnhubSearchSchema = z.object({
+  result: z.array(
+    z.object({
+      description: z.string(),
+      symbol: z.string(),
+    }),
+  ),
+});
+
+export type FinnhubErrorKind = "rate_limited" | "unauthorized" | "upstream";
+
+export class FinnhubError extends Error {
+  constructor(
+    readonly kind: FinnhubErrorKind,
+    message: string,
+  ) {
+    super(message);
+    this.name = "FinnhubError";
+  }
+}
+
+export type FinnhubClient = {
+  /** Returns `null` when Finnhub does not know the symbol. */
+  getQuote(symbol: string): Promise<Quote | null>;
+  searchSymbols(query: string): Promise<SearchResult[]>;
+};
+
+/** The part of `fetch` this client uses; tests pass a fake. */
+export type FetchFn = (url: URL, init: RequestInit) => Promise<Response>;
+
+type FinnhubClientOptions = {
+  apiKey: string;
+  fetchImpl?: FetchFn;
+};
+
+export function createFinnhubClient({
+  apiKey,
+  fetchImpl = fetch,
+}: FinnhubClientOptions): FinnhubClient {
+  async function getJson(path: string, params: Record<string, string>) {
+    const url = new URL(`${FINNHUB_BASE_URL}${path}`);
+    for (const [key, value] of Object.entries(params)) {
+      url.searchParams.set(key, value);
+    }
+
+    let response: Response;
+    try {
+      // The key goes in a header, so it never shows up in URLs or logs.
+      response = await fetchImpl(url, {
+        headers: { "X-Finnhub-Token": apiKey },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+    } catch (cause) {
+      throw new FinnhubError("upstream", `Finnhub request failed: ${cause}`);
+    }
+
+    if (response.status === 429) {
+      throw new FinnhubError("rate_limited", "Finnhub rate limit reached");
+    }
+    if (response.status === 401 || response.status === 403) {
+      throw new FinnhubError("unauthorized", "Finnhub rejected the API key");
+    }
+    if (!response.ok) {
+      throw new FinnhubError("upstream", `Finnhub returned ${response.status}`);
+    }
+
+    try {
+      return (await response.json()) as unknown;
+    } catch {
+      throw new FinnhubError("upstream", "Finnhub returned invalid JSON");
+    }
+  }
+
+  return {
+    async getQuote(symbol) {
+      const parsed = finnhubQuoteSchema.safeParse(
+        await getJson("/quote", { symbol }),
+      );
+      if (!parsed.success) {
+        throw new FinnhubError("upstream", "Unexpected Finnhub quote shape");
+      }
+
+      const { c, d, dp, pc } = parsed.data;
+      // For unknown symbols Finnhub answers 200 with zeros and nulls.
+      if (d === null || dp === null || (c === 0 && pc === 0)) {
+        return null;
+      }
+      return {
+        symbol,
+        price: c,
+        change: d,
+        changePercent: dp,
+        previousClose: pc,
+      };
+    },
+
+    async searchSymbols(query) {
+      const parsed = finnhubSearchSchema.safeParse(
+        await getJson("/search", { q: query, exchange: "US" }),
+      );
+      if (!parsed.success) {
+        throw new FinnhubError("upstream", "Unexpected Finnhub search shape");
+      }
+
+      const seen = new Set<string>();
+      const results: SearchResult[] = [];
+      for (const item of parsed.data.result) {
+        if (!TICKER_PATTERN.test(item.symbol) || seen.has(item.symbol)) {
+          continue;
+        }
+        seen.add(item.symbol);
+        results.push({ symbol: item.symbol, name: item.description });
+        if (results.length === MAX_SEARCH_RESULTS) break;
+      }
+      return results;
+    },
+  };
+}
+
+/** Builds the client from server env, or `null` when the key is missing. */
+export function finnhubClientFromEnv(): FinnhubClient | null {
+  const apiKey = process.env.FINNHUB_API_KEY?.trim();
+  return apiKey ? createFinnhubClient({ apiKey }) : null;
+}
