@@ -4,7 +4,7 @@ A small app for following stock prices. One TypeScript codebase runs as a
 **website** and as an **Android app**.
 
 - **Web (live):** https://stock-watchlist-wine-delta.vercel.app
-- **Android demo video (74 s):** [docs/android-demo.mp4](docs/android-demo.mp4),
+- **Android demo video (19 s):** [docs/android-demo.mp4](docs/android-demo.mp4),
   recorded on an Android emulator in Expo Go.
 
 |                 Web (desktop)                  |                      Android                       |                     Android, no network                      |
