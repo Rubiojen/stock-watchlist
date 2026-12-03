@@ -4,7 +4,7 @@ A small app for following stock prices. One TypeScript codebase runs as a
 **website** and as an **Android app**.
 
 - **Web (live):** https://stock-watchlist-wine-delta.vercel.app
-- **Android demo video (76 s):** [docs/android-demo.mp4](docs/android-demo.mp4),
+- **Android demo video (74 s):** [docs/android-demo.mp4](docs/android-demo.mp4),
   recorded on an Android emulator in Expo Go.
 
 |                 Web (desktop)                  |                      Android                       |                     Android, no network                      |
@@ -13,7 +13,8 @@ A small app for following stock prices. One TypeScript codebase runs as a
 
 It starts with 5 stocks and shows symbol, last price and the day's change in
 percent. Prices refresh every 15 seconds. You can search for a stock to add it
-and remove one with ✕. The list is saved on the device.
+and remove one with ✕ or by swiping its row away. The list is saved on the
+device.
 
 ## Run it
 
@@ -61,6 +62,7 @@ Each fact has one owner:
 | **TanStack Query**               | Interval refresh, retry and pausing in the background are built in.                                     |
 | **zustand + AsyncStorage**       | A tiny store for one small saved list.                                                                  |
 | **zod**                          | One contract checks Finnhub's answers, our API's answers and saved data. Types come from it.            |
+| **Reanimated + Gesture Handler** | The loading shimmer, swipe to remove and the gliding rows are one code path for Android and web.        |
 | **Jest + Testing Library, Knip** | Tests run in two renderers (native and web), with lint and unused-code checks, on every push in CI.     |
 
 **Refresh and the rate limit.** Finnhub has no batch quote, so each stock is

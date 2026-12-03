@@ -1,13 +1,13 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
   RefreshControl,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import Animated, { LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { formatClock } from "@/shared/format/format";
@@ -46,7 +46,9 @@ export function WatchlistScreen() {
   }
 
   return (
-    <FlatList
+    <Animated.FlatList
+      // The rows left after a removal glide into place.
+      itemLayoutAnimation={LinearTransition}
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={[
         styles.content,

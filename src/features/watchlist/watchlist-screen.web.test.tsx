@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { stockApi } from "@/shared/api-client/stock-api";
@@ -47,11 +48,13 @@ describe("WatchlistScreen on web", () => {
     });
     await act(async () => {
       root.render(
-        <QueryClientProvider client={queryClient}>
-          <SafeAreaProvider>
-            <WatchlistScreen />
-          </SafeAreaProvider>
-        </QueryClientProvider>,
+        <GestureHandlerRootView>
+          <QueryClientProvider client={queryClient}>
+            <SafeAreaProvider>
+              <WatchlistScreen />
+            </SafeAreaProvider>
+          </QueryClientProvider>
+        </GestureHandlerRootView>,
       );
     });
 

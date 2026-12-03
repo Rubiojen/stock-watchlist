@@ -4,7 +4,9 @@ import { formatPrice } from "@/shared/format/format";
 import { spacing, useThemeColors } from "@/shared/theme/theme";
 import { PriceChange } from "@/shared/ui/price-change";
 import type { PressableState } from "@/shared/ui/pressable-state";
+import { Shimmer } from "@/shared/ui/shimmer";
 
+import { SwipeToRemove } from "./swipe-to-remove";
 import type { WatchlistRow } from "./watchlist-rows";
 
 type StockRowProps = {
@@ -12,75 +14,71 @@ type StockRowProps = {
   onRemove: (symbol: string) => void;
 };
 
-/** One stock: symbol and name, last price and change, and a remove button. */
+/** One stock: symbol and name, last price and change. Remove with ✕ or a swipe. */
 export function StockRow({ row, onRemove }: StockRowProps) {
   const colors = useThemeColors();
 
   return (
-    <View
-      style={[
-        styles.row,
-        { backgroundColor: colors.surface, borderColor: colors.border },
-      ]}
-    >
-      <View style={styles.identity}>
-        <Text style={[styles.symbol, { color: colors.text }]}>
-          {row.symbol}
-        </Text>
-        <Text
-          style={[styles.name, { color: colors.textSecondary }]}
-          numberOfLines={1}
-        >
-          {row.name}
-        </Text>
-      </View>
-
-      <View style={styles.numbers}>
-        {row.status === "ready" ? (
-          <>
-            <Text style={[styles.price, { color: colors.text }]}>
-              {formatPrice(row.quote.price)}
-            </Text>
-            <PriceChange changePercent={row.quote.changePercent} />
-          </>
-        ) : row.status === "loading" ? (
-          <View
-            style={styles.loading}
-            accessible
-            accessibilityLabel="Loading price"
-          >
-            <View style={[styles.bar, { backgroundColor: colors.skeleton }]} />
-            <View
-              style={[
-                styles.bar,
-                styles.shortBar,
-                { backgroundColor: colors.skeleton },
-              ]}
-            />
-          </View>
-        ) : (
-          <Text style={[styles.placeholder, { color: colors.textSecondary }]}>
-            No price available
-          </Text>
-        )}
-      </View>
-
-      <Pressable
-        onPress={() => onRemove(row.symbol)}
-        accessibilityRole="button"
-        accessibilityLabel={`Remove ${row.symbol} from watchlist`}
-        hitSlop={spacing.sm}
-        style={({ pressed, hovered }: PressableState) => [
-          styles.remove,
-          hovered && { backgroundColor: colors.surfaceHover },
-          pressed && styles.pressed,
+    <SwipeToRemove onRemove={() => onRemove(row.symbol)}>
+      <View
+        style={[
+          styles.row,
+          { backgroundColor: colors.surface, borderColor: colors.border },
         ]}
       >
-        <Text style={[styles.removeIcon, { color: colors.textSecondary }]}>
-          ✕
-        </Text>
-      </Pressable>
-    </View>
+        <View style={styles.identity}>
+          <Text style={[styles.symbol, { color: colors.text }]}>
+            {row.symbol}
+          </Text>
+          <Text
+            style={[styles.name, { color: colors.textSecondary }]}
+            numberOfLines={1}
+          >
+            {row.name}
+          </Text>
+        </View>
+
+        <View style={styles.numbers}>
+          {row.status === "ready" ? (
+            <>
+              <Text style={[styles.price, { color: colors.text }]}>
+                {formatPrice(row.quote.price)}
+              </Text>
+              <PriceChange changePercent={row.quote.changePercent} />
+            </>
+          ) : row.status === "loading" ? (
+            <View
+              style={styles.loading}
+              accessible
+              accessibilityLabel="Loading price"
+            >
+              <Shimmer style={styles.bar} />
+              <Shimmer style={styles.shortBar} />
+            </View>
+          ) : (
+            <Text style={[styles.placeholder, { color: colors.textSecondary }]}>
+              No price available
+            </Text>
+          )}
+        </View>
+
+        <Pressable
+          onPress={() => onRemove(row.symbol)}
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${row.symbol} from watchlist`}
+          hitSlop={spacing.sm}
+          style={({ pressed, hovered }: PressableState) => [
+            styles.remove,
+            hovered && { backgroundColor: colors.surfaceHover },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={[styles.removeIcon, { color: colors.textSecondary }]}>
+            ✕
+          </Text>
+        </Pressable>
+      </View>
+    </SwipeToRemove>
   );
 }
 
@@ -114,7 +112,7 @@ const styles = StyleSheet.create({
   placeholder: { fontSize: 14 },
   loading: { alignItems: "flex-end", gap: 8 },
   bar: { width: 76, height: 16, borderRadius: 8 },
-  shortBar: { width: 56, height: 12 },
+  shortBar: { width: 56, height: 12, borderRadius: 6 },
   remove: {
     width: 36,
     height: 36,

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react-native";
 import type { ReactElement } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 const PHONE_METRICS = {
@@ -16,8 +17,10 @@ export function renderWithProviders(ui: ReactElement) {
   });
 
   return render(
-    <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider initialMetrics={PHONE_METRICS}>{ui}</SafeAreaProvider>
-    </QueryClientProvider>,
+    <GestureHandlerRootView>
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaProvider initialMetrics={PHONE_METRICS}>{ui}</SafeAreaProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>,
   );
 }
